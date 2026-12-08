@@ -1,0 +1,1 @@
+Server streaming: one request, a stream of responses. The server emits one Product at a time. Set max_results and interval_ms to control how many arrive and how fast. Watch them appear in the response panel as they stream in.

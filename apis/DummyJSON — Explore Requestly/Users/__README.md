@@ -1,0 +1,1 @@
+Basic CRUD on users — list, view, create, and update. No auth needed.

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "http",
+  "id": "6e115d3b-5341-4739-9f2a-6d820dbb9a68",
+  "rank": "a9",
+  "url": "https://playground.requestly.com/oauth1-resource",
+  "method": "GET",
+  "contentType": "none"
+}

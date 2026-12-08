@@ -1,0 +1,9 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "mqtt",
+  "id": "3cfb494f-c78e-4444-8e90-a4bbe1c9fa8d",
+  "rank": "a1",
+  "url": "mqtt://broker.hivemq.com:1883",
+  "version": "5.0"
+}

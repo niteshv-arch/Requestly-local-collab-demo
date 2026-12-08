@@ -1,0 +1,12 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "graphql",
+  "id": "7b2e6756-dcc7-40aa-a459-2901c54a9a70",
+  "rank": "a0",
+  "url": "https://rickandmortyapi.com/graphql",
+  "method": "POST",
+  "schemaSource": {
+    "kind": "introspection"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/auth.json",
+  "type": "api_key",
+  "key": "X-API-Key",
+  "value": "rq_demo_key",
+  "placement": "header"
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "http",
+  "id": "e73e7ef2-d9f1-4185-b2bb-8513e04ed081",
+  "rank": "a1",
+  "url": "{{baseUrl}}/carts/{{cartId}}",
+  "method": "DELETE",
+  "contentType": "none"
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "http",
+  "id": "38649005-4d84-40d6-ac59-95164addbdbf",
+  "rank": "a3",
+  "url": "https://playground.requestly.com/hawk-resource",
+  "method": "GET",
+  "contentType": "none"
+}

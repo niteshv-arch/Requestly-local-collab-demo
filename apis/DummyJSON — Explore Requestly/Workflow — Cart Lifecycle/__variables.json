@@ -1,0 +1,48 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/collection-variables.json",
+  "authToken": {
+    "id": "00f637af-f4c8-4484-b467-4345e46d0285",
+    "syncValue": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJlbWlseXMiLCJlbWFpbCI6ImVtaWx5LmpvaG5zb25AeC5kdW1teWpzb24uY29tIiwiZmlyc3ROYW1lIjoiRW1pbHkiLCJsYXN0TmFtZSI6IkpvaG5zb24iLCJnZW5kZXIiOiJmZW1hbGUiLCJpbWFnZSI6Imh0dHBzOi8vZHVtbXlqc29uLmNvbS9pY29uL2VtaWx5cy8xMjgiLCJpYXQiOjE3NzY0MTc4MzEsImV4cCI6MTc3NjQyMTQzMX0.M2nV4sjKbPOLU7eL1YU2CajZOLg4ketVvSR4VQR2Hjk",
+    "type": "string",
+    "isEnabled": true,
+    "rank": null,
+    "createdAt": "2026-06-22T04:35:48.971Z",
+    "updatedAt": "2026-06-22T04:35:48.971Z",
+    "createdBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "updatedBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "valueSource": {
+      "kind": "inline"
+    },
+    "overrideMeta": null
+  },
+  "userId": {
+    "id": "13eaa65b-3cc3-4004-bb43-d79b44c4b450",
+    "syncValue": "1",
+    "type": "string",
+    "isEnabled": true,
+    "rank": null,
+    "createdAt": "2026-06-22T04:35:48.971Z",
+    "updatedAt": "2026-06-22T04:35:48.971Z",
+    "createdBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "updatedBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "valueSource": {
+      "kind": "inline"
+    },
+    "overrideMeta": null
+  },
+  "cartId": {
+    "id": "ced9de82-b15b-435b-ac00-1f065c7ab2d5",
+    "syncValue": "209",
+    "type": "string",
+    "isEnabled": true,
+    "rank": null,
+    "createdAt": "2026-06-22T04:35:48.971Z",
+    "updatedAt": "2026-06-22T04:35:48.971Z",
+    "createdBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "updatedBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "valueSource": {
+      "kind": "inline"
+    },
+    "overrideMeta": null
+  }
+}

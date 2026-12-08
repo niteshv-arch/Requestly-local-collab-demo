@@ -1,0 +1,1 @@
+No auth needed. Browse the catalog, search by keyword, or look up a single product.

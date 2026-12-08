@@ -1,0 +1,13 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "grpc",
+  "id": "31f37f79-1778-49dc-8e17-22c9a1b63f42",
+  "rank": "a2",
+  "url": "grpc://localhost:50051",
+  "methodPath": "/requestly.grpc.DemoService/SearchProducts",
+  "methodType": "server_streaming",
+  "schemaSource": {
+    "kind": "reflection"
+  }
+}

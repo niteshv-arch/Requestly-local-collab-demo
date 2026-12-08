@@ -1,0 +1,20 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/auth.json",
+  "type": "oauth_2",
+  "config": {
+    "grantType": "authorization_code",
+    "authUrl": "https://playground.requestly.com/oauth2/authorize",
+    "tokenUrl": "https://playground.requestly.com/oauth2/token",
+    "callbackUrl": "https://oauth.rqstag.com/callback",
+    "clientId": "rq_demo_confidential_client",
+    "clientSecret": "rq_demo_client_secret",
+    "scope": "read",
+    "clientAuthentication": "body",
+    "mode": "embedded"
+  },
+  "headerPrefix": "Bearer",
+  "tokenSelection": "access",
+  "customAuthParams": [],
+  "customTokenParams": [],
+  "customRefreshParams": []
+}

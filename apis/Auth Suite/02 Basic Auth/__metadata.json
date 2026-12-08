@@ -1,0 +1,10 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/metadata.json",
+  "type": "api",
+  "entryType": "http",
+  "id": "61726e00-781f-49d7-a3d3-b5991026ca66",
+  "rank": "aA",
+  "url": "https://playground.requestly.com/basic-auth/admin/admin",
+  "method": "GET",
+  "contentType": "none"
+}

@@ -1,0 +1,1 @@
+Bidirectional streaming: send and receive at the same time. Invoke to open the stream, then Send a LiveUpdateRequest whenever you like — the server replies with a LiveUpdate (old/new price) for each one. Both directions stay open until you click End streaming.

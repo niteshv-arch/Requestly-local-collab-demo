@@ -1,0 +1,1 @@
+Unary: one request, one response. Looks up a single product by id. Click Invoke and read the single Product message in the response panel.

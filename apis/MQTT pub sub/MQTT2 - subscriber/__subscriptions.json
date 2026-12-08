@@ -1,0 +1,8 @@
+[
+  {
+    "id": "mqtt-mqopppm1-1-sw78wa",
+    "enabled": true,
+    "filter": "rq/demo",
+    "qos": 0
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/auth.json",
+  "type": "hawk",
+  "authId": "rq_hawk_id",
+  "authKey": "rq_hawk_key",
+  "algorithm": "sha256",
+  "user": "",
+  "nonce": "",
+  "timestamp": "",
+  "ext": "",
+  "app": "",
+  "dlg": "",
+  "includePayloadHash": false
+}

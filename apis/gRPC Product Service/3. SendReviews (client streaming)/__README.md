@@ -1,0 +1,1 @@
+Client streaming: a stream of requests, one summary response. Invoke to open the stream, edit the Review message and click Send for each review you want to push, then click End streaming. The server replies with a single ReviewSummary (count + average rating).

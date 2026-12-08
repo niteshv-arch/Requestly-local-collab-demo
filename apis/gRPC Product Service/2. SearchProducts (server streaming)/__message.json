@@ -1,0 +1,5 @@
+{
+  "query": "widget",
+  "max_results": 5,
+  "interval_ms": 500
+}

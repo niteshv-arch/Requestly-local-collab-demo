@@ -1,0 +1,33 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/collection-variables.json",
+  "url": {
+    "id": "e1966099-a415-45df-b0df-a8cb7abd620f",
+    "syncValue": "https://hacker-news.firebaseio.com",
+    "type": "string",
+    "isEnabled": true,
+    "rank": "a0",
+    "createdAt": "2026-06-23T13:42:37.819Z",
+    "updatedAt": "2026-06-23T13:42:37.819Z",
+    "createdBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "updatedBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "valueSource": {
+      "kind": "inline"
+    },
+    "overrideMeta": null
+  },
+  "item-id": {
+    "id": "b5f6b77e-7873-42fa-bd1b-72fc73060c77",
+    "syncValue": "33678808",
+    "type": "string",
+    "isEnabled": true,
+    "rank": "a1",
+    "createdAt": "2026-06-23T13:42:37.819Z",
+    "updatedAt": "2026-06-23T13:42:37.819Z",
+    "createdBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "updatedBy": "d700060a-e0fd-4659-bc12-a583db0e24ae",
+    "valueSource": {
+      "kind": "inline"
+    },
+    "overrideMeta": null
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "$schema": "https://assets.requestly.com/local/v1.21.0/graphql-query.json",
+  "query": "query MyQuery {\n  episodes {\n    results {\n      characters {\n        created\n        name\n        species\n        status\n        type\n      }\n    }\n  }\n}\n\nquery MyQuery2 {\n  character(id: \"21\") {\n    created\n    episode {\n      air_date\n      episode\n    }\n  }\n}"
+}

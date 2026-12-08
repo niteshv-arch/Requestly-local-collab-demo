@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "key": "x-demo-client",
+    "value": "requestly-grpc-demo",
+    "isEnabled": true,
+    "description": "Example custom metadata (sent as an HTTP/2 header)"
+  }
+]
