@@ -1,0 +1,138 @@
+name: API tests (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      collection:
+        description: 'Collection to run'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - products
+          - users
+          - auth-suite
+          - data-visualization
+          - graphql-rick-n-morty
+          - grpc-product-service
+          - hackernews-api
+          - mqtt-pub-sub
+      export_json:
+        description: 'Generate JSON report'
+        required: true
+        default: true
+        type: boolean
+      export_junit:
+        description: 'Generate JUnit XML report'
+        required: true
+        default: true
+        type: boolean
+      export_html:
+        description: 'Generate HTML report'
+        required: true
+        default: true
+        type: boolean
+      export_tra:
+        description: 'Include TRA reporter'
+        required: true
+        default: false
+        type: boolean
+
+env:
+  RQ_CLI_VERSION: 1.81.0
+  PROJECT_ID: 2d4e13a1-939f-49e0-aa81-b136d3cd7fec
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install Requestly CLI
+        run: |
+          curl -fsSL --retry 5 -O https://sdk-assets.browserstack.com/binary-linux-x64-$RQ_CLI_VERSION.zip
+          unzip -q binary-linux-x64-$RQ_CLI_VERSION.zip
+          mv binary-linuxstatic-x64 browserstack-binary
+          chmod +x browserstack-binary
+          ./browserstack-binary requestly --version
+
+      - name: Run selected Requestly collections
+        shell: bash
+        run: |
+          mkdir -p rq-reports
+
+          REPORTERS="cli"
+          [ "${{ inputs.export_json }}" = "true" ] && REPORTERS="$REPORTERS,json"
+          [ "${{ inputs.export_junit }}" = "true" ] && REPORTERS="$REPORTERS,junit"
+          [ "${{ inputs.export_html }}" = "true" ] && REPORTERS="$REPORTERS,html"
+          [ "${{ inputs.export_tra }}" = "true" ] && REPORTERS="$REPORTERS,tra"
+
+          OVERALL_EXIT=0
+
+          run_target() {
+            local slug="$1"
+            local collection_id="$2"
+            local env_id="$3"
+
+            if [ "${{ inputs.collection }}" != "all" ] && [ "${{ inputs.collection }}" != "$slug" ]; then
+              return 0
+            fi
+
+            echo "=== Running collection: $slug ($collection_id) ==="
+            local cmd=(
+              ./browserstack-binary requestly collection run "$collection_id"
+              --project "$PROJECT_ID"
+              -r "$REPORTERS"
+            )
+
+            if [ -n "$env_id" ]; then
+              cmd+=(--environment "$env_id")
+            fi
+
+            if [ "${{ inputs.export_json }}" = "true" ]; then
+              cmd+=(--reporter-json-export "rq-reports/${slug}.json")
+            fi
+            if [ "${{ inputs.export_junit }}" = "true" ]; then
+              cmd+=(--reporter-junit-export "rq-reports/${slug}.xml")
+            fi
+            if [ "${{ inputs.export_html }}" = "true" ]; then
+              cmd+=(--reporter-html-export "rq-reports/${slug}.html")
+            fi
+
+            set +e
+            "${cmd[@]}"
+            local rc=$?
+            set -e
+
+            if [ $rc -ne 0 ]; then
+              echo "::error::Collection '$slug' exited with code $rc"
+              OVERALL_EXIT=1
+            fi
+          }
+
+          run_target "products"               "c1af5f16-dc53-45e6-a1db-8525593739ae" "47414905-c366-4598-817c-203799834d34"
+          run_target "users"                  "20eed19c-7b00-4e53-aaec-a6d49c074948" ""
+          run_target "auth-suite"             "b0b6a8c9-af61-4dec-abba-95314ef786c8" ""
+          run_target "data-visualization"     "029e5204-8761-4427-a0c8-f2e19f920cb6" ""
+          run_target "graphql-rick-n-morty"   "9774fa0b-1447-459e-b7db-bb27ec6b585a" ""
+          run_target "grpc-product-service"   "64954ad3-2851-4114-960f-b1523048d3a6" ""
+          run_target "hackernews-api"         "f86f7b69-0edb-4749-9b95-e469f25b744b" ""
+          run_target "mqtt-pub-sub"           "743464c6-8359-49a7-8bd8-c3408ebaf78b" ""
+
+          exit $OVERALL_EXIT
+
+      - name: Upload generated reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: rq-reports-${{ inputs.collection }}-${{ github.run_id }}
+          path: |
+            rq-reports/*.json
+            rq-reports/*.xml
+            rq-reports/*.html
+            rq-reports/*
+          if-no-files-found: ignore
