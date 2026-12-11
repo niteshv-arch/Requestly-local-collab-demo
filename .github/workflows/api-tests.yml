@@ -49,7 +49,7 @@ env:
   # Requestly cloud project ID (used by the CLI to find your collections)
   PROJECT_ID: 2d4e13a1-939f-49e0-aa81-b136d3cd7fec
   # EXACT name of the existing project in Test Reporting & Analytics
-  TRA_PROJECT_NAME: REPLACE_WITH_EXACT_TRA_PROJECT_NAME
+  TRA_PROJECT_NAME: "Nitesh API Client Demo"
 
 jobs:
   run:
