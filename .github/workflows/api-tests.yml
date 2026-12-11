@@ -33,15 +33,23 @@ on:
         required: true
         default: true
         type: boolean
+      upload_to_tra:
+        description: 'Upload JUnit results (with JSON/HTML attached) to Test Reporting & Analytics'
+        required: true
+        default: true
+        type: boolean
       export_tra:
-        description: 'Include TRA reporter'
+        description: 'Also use the CLI tra reporter (not recommended: creates a project named after the project ID and may duplicate runs)'
         required: true
         default: false
         type: boolean
 
 env:
   RQ_CLI_VERSION: 1.81.0
+  # Requestly cloud project ID (used by the CLI to find your collections)
   PROJECT_ID: 2d4e13a1-939f-49e0-aa81-b136d3cd7fec
+  # EXACT name of the existing project in Test Reporting & Analytics
+  TRA_PROJECT_NAME: REPLACE_WITH_EXACT_TRA_PROJECT_NAME
 
 jobs:
   run:
@@ -49,8 +57,23 @@ jobs:
     env:
       BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
       BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+      # Stable build name = one build with run history in TRA
+      TRA_BUILD_NAME: Requestly API Tests - ${{ inputs.collection }}
+      # Run-specific details go in tags
+      TRA_TAGS: requestly,${{ inputs.collection }},${{ github.ref_name }},run-${{ github.run_number }}
+      # Only documented for Azure DevOps; harmless here, may help the CLI tra reporter
+      BROWSERSTACK_BUILD_NAME: Requestly API Tests - ${{ inputs.collection }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check TRA project name is set
+        if: inputs.upload_to_tra
+        shell: bash
+        run: |
+          if [ "$TRA_PROJECT_NAME" = "REPLACE_WITH_EXACT_TRA_PROJECT_NAME" ] || [ -z "$TRA_PROJECT_NAME" ]; then
+            echo "::error::Set TRA_PROJECT_NAME in the workflow to the exact name of your project in Test Reporting & Analytics."
+            exit 1
+          fi
 
       - name: Install Requestly CLI
         run: |
@@ -65,11 +88,23 @@ jobs:
         run: |
           mkdir -p rq-reports
 
+          EXPORT_JSON="${{ inputs.export_json }}"
+          EXPORT_HTML="${{ inputs.export_html }}"
+          EXPORT_JUNIT="${{ inputs.export_junit }}"
+          # JUnit is required for the TRA upload
+          if [ "${{ inputs.upload_to_tra }}" = "true" ]; then
+            EXPORT_JUNIT="true"
+          fi
+
+          if [ "${{ inputs.upload_to_tra }}" = "true" ] && [ "${{ inputs.export_tra }}" = "true" ]; then
+            echo "::warning::Both upload_to_tra and export_tra are on - runs will likely appear twice in Test Reporting & Analytics."
+          fi
+
           REPORTERS="cli"
-          [ "${{ inputs.export_json }}" = "true" ] && REPORTERS="$REPORTERS,json"
-          [ "${{ inputs.export_junit }}" = "true" ] && REPORTERS="$REPORTERS,junit"
-          [ "${{ inputs.export_html }}" = "true" ] && REPORTERS="$REPORTERS,html"
-          [ "${{ inputs.export_tra }}" = "true" ] && REPORTERS="$REPORTERS,tra"
+          if [ "$EXPORT_JSON" = "true" ]; then REPORTERS="$REPORTERS,json"; fi
+          if [ "$EXPORT_JUNIT" = "true" ]; then REPORTERS="$REPORTERS,junit"; fi
+          if [ "$EXPORT_HTML" = "true" ]; then REPORTERS="$REPORTERS,html"; fi
+          if [ "${{ inputs.export_tra }}" = "true" ]; then REPORTERS="$REPORTERS,tra"; fi
 
           OVERALL_EXIT=0
 
@@ -93,13 +128,13 @@ jobs:
               cmd+=(--environment "$env_id")
             fi
 
-            if [ "${{ inputs.export_json }}" = "true" ]; then
+            if [ "$EXPORT_JSON" = "true" ]; then
               cmd+=(--reporter-json-export "rq-reports/${slug}.json")
             fi
-            if [ "${{ inputs.export_junit }}" = "true" ]; then
+            if [ "$EXPORT_JUNIT" = "true" ]; then
               cmd+=(--reporter-junit-export "rq-reports/${slug}.xml")
             fi
-            if [ "${{ inputs.export_html }}" = "true" ]; then
+            if [ "$EXPORT_HTML" = "true" ]; then
               cmd+=(--reporter-html-export "rq-reports/${slug}.html")
             fi
 
@@ -125,14 +160,66 @@ jobs:
 
           exit $OVERALL_EXIT
 
-      - name: Upload generated reports
+      - name: Upload generated reports (GitHub artifact)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: rq-reports-${{ inputs.collection }}-${{ github.run_id }}
-          path: |
-            rq-reports/*.json
-            rq-reports/*.xml
-            rq-reports/*.html
-            rq-reports/*
+          path: rq-reports/*
           if-no-files-found: ignore
+
+      - name: Upload to Test Reporting & Analytics (JUnit + JSON/HTML attachments)
+        if: always() && inputs.upload_to_tra
+        shell: bash
+        run: |
+          if [ ! -d rq-reports ]; then
+            echo "::warning::No rq-reports folder - nothing to upload to TRA."
+            exit 0
+          fi
+          cd rq-reports
+          shopt -s nullglob
+
+          xml_files=(*.xml)
+          if [ ${#xml_files[@]} -eq 0 ]; then
+            echo "::warning::No JUnit XML reports found - nothing to upload to TRA."
+            exit 0
+          fi
+
+          # Attach each collection's JSON/HTML report to the first test case in its JUnit XML
+          python3 - <<'EOF'
+          import glob, os
+          import xml.etree.ElementTree as ET
+
+          for xml_path in glob.glob("*.xml"):
+              slug = os.path.splitext(xml_path)[0]
+              files = [f for f in (f"{slug}.json", f"{slug}.html") if os.path.exists(f)]
+              if not files:
+                  continue
+              tree = ET.parse(xml_path)
+              tc = tree.getroot().find(".//testcase")
+              if tc is None:
+                  print(f"No test case in {xml_path}; skipping attachments")
+                  continue
+              out = tc.find("system-out")
+              if out is None:
+                  out = ET.SubElement(tc, "system-out")
+              tags = "\n".join(f"[[ATTACHMENT|{f}]]" for f in files)
+              out.text = (out.text or "") + "\n" + tags + "\n"
+              tree.write(xml_path, encoding="utf-8", xml_declaration=True)
+              print(f"Attached {files} to {xml_path}")
+          EOF
+
+          upload_files=(*.xml *.json *.html)
+          rm -f tra-upload.zip
+          zip -q tra-upload.zip "${upload_files[@]}"
+
+          echo "Uploading to TRA project '$TRA_PROJECT_NAME', build '$TRA_BUILD_NAME'"
+          curl -sS --fail-with-body \
+            -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
+            -X POST \
+            -F "data=@tra-upload.zip" \
+            -F "projectName=$TRA_PROJECT_NAME" \
+            -F "buildName=$TRA_BUILD_NAME" \
+            -F "tags=$TRA_TAGS" \
+            -F "ci=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            https://upload-automation.browserstack.com/upload
