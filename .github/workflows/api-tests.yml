@@ -167,8 +167,8 @@ jobs:
           name: rq-reports-${{ inputs.collection }}-${{ github.run_id }}
           path: rq-reports/*
           if-no-files-found: ignore
-
-      - name: Upload to Test Reporting & Analytics (JUnit + JSON/HTML attachments)
+          
+      - name: Upload to Test Reporting & Analytics (JUnit + report attachments)
         if: always() && inputs.upload_to_tra
         shell: bash
         run: |
@@ -185,33 +185,43 @@ jobs:
             exit 0
           fi
 
-          # Attach each collection's JSON/HTML report to the first test case in its JUnit XML
+          # Copy each collection's JSON/HTML report to .txt and attach it to EVERY test case
           python3 - <<'EOF'
-          import glob, os
+          import glob, os, shutil
           import xml.etree.ElementTree as ET
 
           for xml_path in glob.glob("*.xml"):
               slug = os.path.splitext(xml_path)[0]
-              files = [f for f in (f"{slug}.json", f"{slug}.html") if os.path.exists(f)]
+              files = []
+              for ext in ("json", "html"):
+                  src = f"{slug}.{ext}"
+                  if os.path.exists(src):
+                      dst = f"{slug}-{ext}-report.txt"
+                      shutil.copyfile(src, dst)
+                      files.append(dst)
               if not files:
                   continue
               tree = ET.parse(xml_path)
-              tc = tree.getroot().find(".//testcase")
-              if tc is None:
-                  print(f"No test case in {xml_path}; skipping attachments")
+              testcases = tree.getroot().findall(".//testcase")
+              if not testcases:
+                  print(f"No test cases in {xml_path}; skipping attachments")
                   continue
-              out = tc.find("system-out")
-              if out is None:
-                  out = ET.SubElement(tc, "system-out")
               tags = "\n".join(f"[[ATTACHMENT|{f}]]" for f in files)
-              out.text = (out.text or "") + "\n" + tags + "\n"
+              for tc in testcases:
+                  out = tc.find("system-out")
+                  if out is None:
+                      out = ET.SubElement(tc, "system-out")
+                  out.text = (out.text or "") + "\n" + tags + "\n"
               tree.write(xml_path, encoding="utf-8", xml_declaration=True)
-              print(f"Attached {files} to {xml_path}")
+              print(f"Attached {files} to {len(testcases)} test(s) in {xml_path}")
           EOF
 
-          upload_files=(*.xml *.json *.html)
+          upload_files=(*.xml *.json *.html *.txt)
           rm -f tra-upload.zip
           zip -q tra-upload.zip "${upload_files[@]}"
+
+          echo "Zip contents:"
+          unzip -l tra-upload.zip
 
           echo "Uploading to TRA project '$TRA_PROJECT_NAME', build '$TRA_BUILD_NAME'"
           curl -sS --fail-with-body \
